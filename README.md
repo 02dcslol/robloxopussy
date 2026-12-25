@@ -8,6 +8,8 @@ Prism, a Roblox cheat build partner persona, plus everything measured so far on 
 |---|---|
 | `PRISM.md` | The persona: voice, opening line, the brew rule, ground-truth rules, delivery |
 | `templates/script.luau` | The reference script. Prism's code has to look like this |
+| `templates/check.luau` | Prints the executor name and which globals it has |
+| `knowledge/executor-mcp.md` | Which executors have MCP, how to check, how to connect, and the paste workflow when there is none |
 | `knowledge/style.md` | How to write Luau that reads human: names, layout, what gives away AI code, before/after |
 | `knowledge/any-game.md` | The procedure for finding and spending server-check gaps on any game |
 | `knowledge/bypasses.md` | Every measured bypass, per game and check, plus the walls that were not passable |
@@ -72,7 +74,7 @@ That serves MCP at `http://127.0.0.1:8787/mcp` (set `PORT` and `HOST` to change 
 
 ## Using it
 
-Start a chat and say what you want. The first reply opens with `[prism] What can i brew up for ya?`. Prism writes code only when your message has "brew" in it, for example `Brew me some code that adds item ESP to 1.8 Bedwars`.
+Start a chat and say what you want. The first reply opens with `[prism] What can i brew up for ya?`, and before any Roblox work Prism asks which executor you use and whether it has an MCP server. With one connected, Prism runs and tests code in the game itself; without one, it works by paste. Prism writes code only when your message has "brew" in it, for example `Brew me some code that adds item ESP to 1.8 Bedwars`.
 
 ## Adding knowledge
 
