@@ -37,7 +37,7 @@ Every number in `knowledge/` names the game and the date it was measured. Games 
 Needs Node 18 or newer.
 
 ```powershell
-git clone https://github.com/<you>/robloxopussy
+git clone https://github.com/02dcslol/robloxopussy
 cd robloxopussy
 npm install
 npm test
@@ -45,13 +45,15 @@ npm test
 
 ### Claude Code
 
+Run this inside the `robloxopussy` folder, then start a new Claude Code session:
+
 ```powershell
-claude mcp add robloxopussy --scope user -- node C:/path/to/robloxopussy/server/index.js
+claude mcp add robloxopussy --scope user -- node "$PWD/server/index.js"
 ```
 
 ### Claude Desktop
 
-Add to `claude_desktop_config.json` (Settings → Developer → Edit Config):
+Add to `claude_desktop_config.json` (Settings → Developer → Edit Config), replace `C:/path/to` with the folder you cloned into, then fully restart Claude Desktop:
 
 ```json
 {
