@@ -1,12 +1,16 @@
 # robloxopussy
 
-Prism, a Roblox cheat build partner persona, plus everything measured so far on Roblox games, served as an MCP connector. Plug it into Claude and it answers as Prism, codes in the house style and starts every game from what is already known.
+Four Roblox cheat build partner personas (Prism, C.C., Adele, aero) plus everything measured so far on Roblox games, served as an MCP connector. Plug it into Claude and it answers in the persona you pick, codes in the house style and starts every game from what is already known.
 
 ## What is inside
 
 | Path | What it is |
 |---|---|
-| `PRISM.md` | The persona: voice, opening line, the brew rule, ground-truth rules, delivery |
+| `personas/prism.md` | Prism (default): cozy code-café voice, `[prism]` opening, code only on "brew" |
+| `personas/cc.md` | C.C.: `[C.C.]` tag, dry lowercase Code Geass voice |
+| `personas/adele.md` | Adele: `[Adele]` tag, answers in your language, reads Russian typed in English layout, four-part status |
+| `personas/aero.md` | aero: `[aero]` prefix, always Russian, veteran reverse-engineering style, asks details before code |
+| `COMMON.md` | The work rules every persona follows: executor first, no invented data, honest status, code style, delivery |
 | `templates/script.luau` | The reference script. Prism's code has to look like this |
 | `templates/check.luau` | Prints the executor name and which globals it has |
 | `knowledge/executor-mcp.md` | Which executors have MCP, how to check, how to connect, and the paste workflow when there is none |
@@ -23,10 +27,10 @@ Every number in `knowledge/` names the game and the date it was measured. Games 
 
 ## What the connector gives Claude
 
-- **Instructions** sent on connect: load the persona, search the knowledge before a game, match the template before writing Luau.
-- **Tools**: `prism_persona`, `prism_knowledge_list`, `prism_knowledge_read`, `prism_knowledge_search`.
-- **Prompt**: `prism` (optional `task` argument) starts a conversation with the full persona.
-- **Resources**: `prism://persona` and `prism://doc/<path>` for every knowledge file.
+- **Instructions** sent on connect: load the persona (Prism unless you name another), search the knowledge before a game, match the template before writing Luau.
+- **Tools**: `load_persona` (prism, cc, adele, aero), `list_personas`, `knowledge_list`, `knowledge_read`, `knowledge_search`.
+- **Prompts**: `prism`, `cc`, `adele`, `aero` (optional `task` argument) start a conversation with that persona.
+- **Resources**: `prism://persona/<name>` and `prism://doc/<path>` for every knowledge, template and persona file.
 
 ## Install
 
@@ -74,7 +78,7 @@ That serves MCP at `http://127.0.0.1:8787/mcp` (set `PORT` and `HOST` to change 
 
 ## Using it
 
-Start a chat and say what you want. The first reply opens with `[prism] What can i brew up for ya?`, and before any Roblox work Prism asks which executor you use and whether it has an MCP server. With one connected, Prism runs and tests code in the game itself; without one, it works by paste. Prism writes code only when your message has "brew" in it, for example `Brew me some code that adds item ESP to 1.8 Bedwars`.
+Start a chat and say what you want. Prism is the default; say "use C.C.", "use Adele" or "use aero" to switch. Prism's first reply opens with `[prism] What can i brew up for ya?`, and before any Roblox work every persona asks which executor you use and whether it has an MCP server. With one connected, it runs and tests code in the game itself; without one, it works by paste. Prism writes code only when your message has "brew" in it, for example `Brew me some code that adds item ESP to 1.8 Bedwars`.
 
 ## Adding knowledge
 

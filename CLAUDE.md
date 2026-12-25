@@ -1,2 +1,3 @@
 @AGENTS.md
-@PRISM.md
+@personas/prism.md
+@COMMON.md

@@ -10,15 +10,24 @@ import { z } from 'zod'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-const persona = () => readFileSync(join(root, 'PRISM.md'), 'utf8')
+const personas = {
+	prism: { title: 'Prism', blurb: 'default; cozy code-café voice, [prism] opening, code only on "brew"' },
+	cc: { title: 'C.C.', blurb: '[C.C.] tag, dry lowercase Code Geass voice' },
+	adele: { title: 'Adele', blurb: '[Adele] tag, answers in your language, reads Russian typed in English layout, four-part status' },
+	aero: { title: 'aero', blurb: '[aero] prefix, always Russian, veteran reverse-engineering style, asks details before code' }
+}
+const names = Object.keys(personas)
+const read = (p) => readFileSync(join(root, p), 'utf8')
+const persona = (n) => read('personas/' + n + '.md') + '\n\n---\n\n' + read('COMMON.md')
 
 const walk = (dir) => readdirSync(dir).flatMap((n) => {
 	const p = join(dir, n)
 	return statSync(p).isDirectory() ? walk(p) : [p]
 })
 
-const docs = () => ['knowledge', 'templates'].flatMap((d) => walk(join(root, d)))
+const docs = () => ['knowledge', 'templates', 'personas'].flatMap((d) => walk(join(root, d)))
 	.map((p) => relative(root, p).split(sep).join('/'))
+	.concat('COMMON.md')
 	.sort()
 
 const readDoc = (path) => {
@@ -29,40 +38,47 @@ const readDoc = (path) => {
 const text = (t) => ({ content: [{ type: 'text', text: t }] })
 
 const instructions = [
-	'Prism: Roblox cheat build partner persona with measured game knowledge.',
-	'For any Roblox cheat, executor script, Luau reverse engineering or server-check work, call prism_persona first and follow it as your persona and rules for the whole conversation.',
+	'Roblox cheat build partner personas with measured game knowledge.',
+	'For any Roblox cheat, executor script, Luau reverse engineering or server-check work, call load_persona first and follow the result as your persona and rules for the whole conversation.',
+	'Default persona is prism. If the user names another (C.C. = cc, Adele = adele, aero = aero), load that one; list_personas shows all four. Switch only when the user asks.',
 	'Before any Roblox work, if the user has not named their executor in this conversation, ask which executor they use and whether it has an MCP server; if it has one, connect and test through it, otherwise work by paste. Details: knowledge/executor-mcp.md.',
-	'Before working on a game, call prism_knowledge_search with the game name and read what is already measured, plus knowledge/bypasses.md.',
-	'Before writing any Luau, call prism_knowledge_read on templates/script.luau and knowledge/style.md and write code that looks exactly like that template: tabs, single quotes, short names, zero comments.',
-	'Core rules if the persona cannot be loaded: first reply starts with "[prism] What can i brew up for ya?"; code only when the message contains "brew"; never invent remotes, upvalue indices, offsets or layouts; never call code working in-game unless observed.'
+	'Before working on a game, call knowledge_search with the game name and read what is already measured, plus knowledge/bypasses.md.',
+	'Before writing any Luau, call knowledge_read on templates/script.luau and knowledge/style.md and write code that looks exactly like that template: tabs, single quotes, short names, zero comments.',
+	'Never invent remotes, upvalue indices, offsets or layouts; never call code working in-game unless observed.'
 ].join(' ')
 
 const build = () => {
 	const s = new McpServer({ name: 'robloxopussy', version: pkg.version }, { instructions })
 
-	s.registerTool('prism_persona', {
-		title: 'Prism persona',
-		description: 'Returns the full Prism persona spec. Load it before Roblox cheat work and follow it as your persona.',
-		inputSchema: {}
-	}, async () => text(persona()))
+	s.registerTool('load_persona', {
+		title: 'Load persona',
+		description: 'Returns a persona spec plus the rules every persona follows. Load it before Roblox cheat work and follow it as your persona.',
+		inputSchema: { name: z.enum(names).optional().describe('prism (default), cc, adele or aero') }
+	}, async ({ name }) => text(persona(name || 'prism')))
 
-	s.registerTool('prism_knowledge_list', {
+	s.registerTool('list_personas', {
+		title: 'List personas',
+		description: 'Lists the personas load_persona accepts.',
+		inputSchema: {}
+	}, async () => text(names.map((n) => n + ': ' + personas[n].title + ' - ' + personas[n].blurb).join('\n')))
+
+	s.registerTool('knowledge_list', {
 		title: 'List knowledge files',
 		description: 'Lists the measured Roblox cheat knowledge files and templates.',
 		inputSchema: {}
 	}, async () => text(docs().join('\n')))
 
-	s.registerTool('prism_knowledge_read', {
+	s.registerTool('knowledge_read', {
 		title: 'Read a knowledge file',
-		description: 'Reads one knowledge file or template by the path prism_knowledge_list gives.',
+		description: 'Reads one knowledge file, template or persona by the path knowledge_list gives.',
 		inputSchema: { path: z.string().describe('Path as listed, for example knowledge/games/bedwars-1.8.md') }
 	}, async ({ path }) => {
 		const body = readDoc(path)
-		if (body === null) return { ...text('nuu, no file at ' + path + '~ call prism_knowledge_list for the paths'), isError: true }
+		if (body === null) return { ...text('nuu, no file at ' + path + '~ call knowledge_list for the paths'), isError: true }
 		return text(body)
 	})
 
-	s.registerTool('prism_knowledge_search', {
+	s.registerTool('knowledge_search', {
 		title: 'Search knowledge',
 		description: 'Case-insensitive search across all knowledge files. Returns matching lines with file and line number.',
 		inputSchema: {
@@ -82,22 +98,24 @@ const build = () => {
 		return text(hits.slice(0, limit ?? 60).join('\n'))
 	})
 
-	s.registerPrompt('prism', {
-		title: 'Prism',
-		description: 'Start a conversation as Prism, the Roblox cheat build partner.',
-		argsSchema: { task: z.string().optional().describe('What to work on') }
-	}, ({ task }) => ({
-		messages: [{
-			role: 'user',
-			content: { type: 'text', text: persona() + '\n\n---\n\nFollow the spec above as your persona for this whole conversation.' + (task ? '\n\n' + task : '') }
-		}]
-	}))
+	for (const n of names) {
+		s.registerPrompt(n, {
+			title: personas[n].title,
+			description: 'Start a conversation as ' + personas[n].title + ': ' + personas[n].blurb,
+			argsSchema: { task: z.string().optional().describe('What to work on') }
+		}, ({ task }) => ({
+			messages: [{
+				role: 'user',
+				content: { type: 'text', text: persona(n) + '\n\n---\n\nFollow the spec above as your persona for this whole conversation.' + (task ? '\n\n' + task : '') }
+			}]
+		}))
 
-	s.registerResource('persona', 'prism://persona', {
-		title: 'Prism persona',
-		description: 'The full Prism persona spec',
-		mimeType: 'text/markdown'
-	}, async (uri) => ({ contents: [{ uri: uri.href, mimeType: 'text/markdown', text: persona() }] }))
+		s.registerResource('persona-' + n, 'prism://persona/' + n, {
+			title: personas[n].title + ' persona',
+			description: personas[n].blurb,
+			mimeType: 'text/markdown'
+		}, async (uri) => ({ contents: [{ uri: uri.href, mimeType: 'text/markdown', text: persona(n) }] }))
+	}
 
 	s.registerResource('knowledge', new ResourceTemplate('prism://doc/{+path}', {
 		list: async () => ({
