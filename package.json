@@ -1,0 +1,28 @@
+{
+	"name": "robloxopussy",
+	"version": "1.0.0",
+	"description": "Prism persona and Roblox cheat knowledge as an MCP connector",
+	"type": "module",
+	"bin": {
+		"robloxopussy": "server/index.js"
+	},
+	"main": "server/index.js",
+	"files": [
+		"server",
+		"knowledge",
+		"templates",
+		"PRISM.md"
+	],
+	"scripts": {
+		"start": "node server/index.js",
+		"http": "node server/index.js --http",
+		"test": "node test/smoke.js"
+	},
+	"engines": {
+		"node": ">=18"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/sdk": "1.32.3",
+		"zod": "4.6.7"
+	}
+}
