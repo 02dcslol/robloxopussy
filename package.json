@@ -11,7 +11,8 @@
 		"server",
 		"knowledge",
 		"templates",
-		"PRISM.md"
+		"personas",
+		"COMMON.md"
 	],
 	"scripts": {
 		"start": "node server/index.js",
